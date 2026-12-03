@@ -1,41 +1,25 @@
 /* ---------- Design tokens (colors, spacing) ---------- */
-/* All colors live here, so dark mode only has to redefine these variables. */
+/* All colors live here: change these variables to re-theme the whole app.
+   Palette: warm creams for backgrounds, blues for accents, navy for text. */
 :root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --border: #dfe3e8;
-  --text: #1c2430;
-  --muted: #5b6573;
-  --accent: #2f5fd0;
+  --bg: #faf6ec;              /* page: light cream */
+  --surface: #fffdf8;         /* cards: near-white cream */
+  --border: #e9e0cc;          /* soft tan lines */
+  --text: #1f2a44;            /* deep navy instead of black */
+  --muted: #5d6880;           /* secondary text */
+  --accent: #2c5ba8;          /* main blue: buttons, links, event bars */
   --accent-text: #ffffff;
-  --success: #1d7a3e;
-  --success-bg: #e6f4ea;
-  --danger: #b42318;
-  --danger-bg: #fdecea;
-  --warn-bg: #fff6e0;
-  --user-bubble: #e8eefc;
+  --accent-soft: #e4edf9;     /* pale blue tint */
+  --success: #2e7748;
+  --success-bg: #e8f3ea;
+  --danger: #b3261e;
+  --danger-bg: #fbeae6;
+  --warn-bg: #f6ead0;         /* medium-priority tag: deeper cream */
+  --user-bubble: #dce8f8;     /* your messages: light blue */
+  --assistant-bubble: #f4eedf; /* assistant messages: cream */
   --radius: 10px;
-  --focus: 0 0 0 3px rgba(47, 95, 208, 0.45);
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #12151a;
-    --surface: #1b2027;
-    --border: #2d3440;
-    --text: #e6e9ee;
-    --muted: #9aa4b2;
-    --accent: #7aa2ff;
-    --accent-text: #0d1320;
-    --success: #6fd394;
-    --success-bg: #173322;
-    --danger: #ff8a80;
-    --danger-bg: #3a1b1b;
-    --warn-bg: #33290f;
-    --user-bubble: #243150;
-    --focus: 0 0 0 3px rgba(122, 162, 255, 0.5);
-  }
+  --focus: 0 0 0 3px rgba(44, 91, 168, 0.4);
+  color-scheme: light;
 }
 
 /* ---------- Base ---------- */
@@ -65,7 +49,7 @@ button, input { font: inherit; color: inherit; }
 .app { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
 
 .app-header { margin-bottom: 20px; }
-.app-header h1 { font-size: 1.6rem; }
+.app-header h1 { font-size: 1.6rem; color: var(--accent); }
 .subtitle { color: var(--muted); }
 
 .layout {
@@ -75,7 +59,6 @@ button, input { font: inherit; color: inherit; }
   align-items: start;
 }
 .side { display: grid; gap: 16px; }
-.audit { grid-column: 1 / -1; }
 
 /* Stack everything on narrow screens (phones). */
 @media (max-width: 800px) {
@@ -115,7 +98,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 .message { max-width: 85%; padding: 10px 14px; border-radius: 14px; }
 .message-user { align-self: flex-end; background: var(--user-bubble); border-bottom-right-radius: 4px; }
-.message-assistant { align-self: flex-start; background: var(--bg); border-bottom-left-radius: 4px; }
+.message-assistant { align-self: flex-start; background: var(--assistant-bubble); border-bottom-left-radius: 4px; }
 .message-error { background: var(--danger-bg); color: var(--danger); }
 .scroll-anchor { height: 0; }
 
@@ -185,30 +168,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .events { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .event {
   display: grid; grid-template-columns: auto 1fr; column-gap: 12px;
-  padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 6px;
+  padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 6px;
 }
 .event-time { font-size: 0.85rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .event-title { font-weight: 500; overflow-wrap: anywhere; }
 .event-location { grid-column: 2; font-size: 0.85rem; color: var(--muted); }
-
-/* ---------- Audit log ---------- */
-.audit summary { cursor: pointer; display: flex; align-items: baseline; gap: 8px; list-style: none; }
-.audit summary::-webkit-details-marker { display: none; }
-.audit summary::before { content: "▸"; color: var(--muted); transition: transform 0.15s; }
-.audit[open] summary::before { transform: rotate(90deg); }
-.audit summary h2 { margin: 0; }
-.log-list { list-style: none; margin: 12px 0 0; padding: 0; max-height: 360px; overflow-y: auto; font-size: 0.85rem; }
-.log-entry {
-  display: grid; grid-template-columns: auto 13em 1fr; gap: 10px;
-  padding: 6px 4px; border-top: 1px solid var(--border);
-}
-.log-entry time { color: var(--muted); font-variant-numeric: tabular-nums; }
-.log-type { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
-.log-problem .log-type { color: var(--danger); }
-.log-summary { overflow-wrap: anywhere; }
-@media (max-width: 600px) {
-  .log-entry { grid-template-columns: 1fr; gap: 0; }
-}
 
 /* Respect users who ask their OS for less motion. */
 @media (prefers-reduced-motion: reduce) {

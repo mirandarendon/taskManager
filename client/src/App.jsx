@@ -1,12 +1,11 @@
 // Top-level component. It OWNS all the app's state and talks to the API;
 // the child components only display what they're given and report clicks back up.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getState, getLog, sendChat, confirmAction } from './api.js';
+import { getState, sendChat, confirmAction } from './api.js';
 import ChatPanel from './components/ChatPanel.jsx';
 import ConfirmBox from './components/ConfirmBox.jsx';
 import TaskList from './components/TaskList.jsx';
 import CalendarView from './components/CalendarView.jsx';
-import AuditLog from './components/AuditLog.jsx';
 
 const WELCOME = {
   id: 'welcome',
@@ -22,7 +21,6 @@ export default function App() {
   const [messages, setMessages] = useState([WELCOME]);
   const [pending, setPending] = useState([]);            // deletes waiting for Yes/Cancel
   const [data, setData] = useState({ tasks: [], events: [] });
-  const [log, setLog] = useState([]);
   const [busy, setBusy] = useState(false);               // true while waiting for the AI
   const [loadError, setLoadError] = useState(null);
   const nextId = useRef(0);
@@ -30,17 +28,16 @@ export default function App() {
   const addMessage = (message) =>
     setMessages((prev) => [...prev, { id: `m${nextId.current++}`, ...message }]);
 
-  // Reload tasks, events and the audit log from the server.
+  // Reload tasks and events from the server.
   // Called on startup and after anything that might have changed them.
   const refresh = useCallback(async () => {
-    const [state, logRes] = await Promise.all([getState(), getLog(100)]);
+    const state = await getState();
     if (state.ok) {
       setData(state.body);
       setLoadError(null);
     } else {
       setLoadError(state.body.reply || state.body.message || 'Could not load your data.');
     }
-    if (logRes.ok) setLog(logRes.body.entries ?? []);
   }, []);
 
   useEffect(() => {
@@ -103,8 +100,6 @@ export default function App() {
           <TaskList tasks={data.tasks} />
           <CalendarView events={data.events} />
         </div>
-
-        <AuditLog entries={log} />
       </main>
     </div>
   );
