@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Chat bubble (blue) with a tail at the bottom-left -->
+  <path fill="#2c5ba8" d="M16 4H48A12 12 0 0 1 60 16V36A12 12 0 0 1 48 48H26L13 59L15 48A12 12 0 0 1 4 36V16A12 12 0 0 1 16 4Z"/>
+  <!-- Calendar page (cream) -->
+  <rect x="14" y="15" width="36" height="26" rx="4" fill="#fffdf8"/>
+  <!-- Calendar header band (navy) -->
+  <path fill="#1f2a44" d="M18 15H46A4 4 0 0 1 50 19V23H14V19A4 4 0 0 1 18 15Z"/>
+  <!-- Binder rings -->
+  <rect x="21" y="11" width="4" height="8" rx="2" fill="#fffdf8"/>
+  <rect x="39" y="11" width="4" height="8" rx="2" fill="#fffdf8"/>
+  <!-- Day grid -->
+  <g fill="#2c5ba8">
+    <rect x="19" y="27" width="6" height="4" rx="1"/>
+    <rect x="29" y="27" width="6" height="4" rx="1"/>
+    <rect x="39" y="27" width="6" height="4" rx="1"/>
+    <rect x="19" y="34" width="6" height="4" rx="1"/>
+    <rect x="29" y="34" width="6" height="4" rx="1" fill="#1f2a44"/>
+  </g>
+</svg>
