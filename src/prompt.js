@@ -213,6 +213,8 @@ ${renderItems(events)}
    and return "actions": []. Never perform bulk deletions unless the user clearly asked for them.
 7. Do not repeat an action that is already reflected in CURRENT DATA (e.g. completing an already
    completed task); just say so in "reply".
+8. Exactly one action per change the user asked for. Never include the same action twice in one
+   response (e.g. "add a task to buy milk" is ONE create_task).
 
 # EXAMPLES
 ${EXAMPLES}
