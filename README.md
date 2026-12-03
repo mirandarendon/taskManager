@@ -4,7 +4,7 @@ An AI agent that manages your tasks and calendar from plain-English messages. Yo
 *"Move my dentist appointment to Friday and mark the essay done"*, Google Gemini turns it into structured
 actions, and the server validates and executes them against your data.
 
-**Live deployment:** _add your Render URL here after deploying_
+**Live deployment:** [https://taskmanager-9szl.onrender.com/](https://taskmanager-9szl.onrender.com/)
 
 ---
 
@@ -157,32 +157,6 @@ They cover:
 
 Tests use a temporary folder, so they never touch your real data.
 
-## Deploying to Render
-
-1. Push the repository to GitHub.
-2. In the [Render dashboard](https://dashboard.render.com), click **New → Web Service** and connect the repo.
-3. Configure the service:
-
-   | Setting | Value |
-   |---|---|
-   | Runtime | Node |
-   | Build Command | `npm install && npm run build` |
-   | Start Command | `npm start` |
-   | Instance Type | Free |
-
-4. Under **Environment**, add:
-
-   | Key | Value |
-   |---|---|
-   | `GEMINI_API_KEY` | your key |
-   | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
-   | `NODE_VERSION` | `22` |
-
-5. Under **Advanced**, set **Health Check Path** to `/api/health`.
-6. Click **Create Web Service**. When the build finishes, the app is live at your `onrender.com` URL.
-
-Express serves both the API and the built React app, so everything runs at one URL.
-
 ## API reference
 
 | Method | Route | Body | Returns |
@@ -217,12 +191,3 @@ curl -X POST http://localhost:3000/api/chat \
   "pending": []
 }
 ```
-
-## Known limitations
-
-- **Data doesn't persist on Render's free tier.** The filesystem is reset on every redeploy and restart, so `db.json` and `audit.log` start empty. A real deployment would use a database or a Render persistent disk.
-- **Free instances sleep after about 15 minutes idle.** The first request after that can take up to a minute.
-- **Single user with no login.** Anyone with the URL can view and change the data and read `/api/log`, which includes every message typed.
-- **Pending confirmations live in memory.** A server restart drops them, which fails safely because nothing gets deleted.
-- **Gemini free-tier rate limits** can return a "please wait" message during heavy use.
-- **Daylight saving time:** dates are written with the timezone offset in effect *now*, so an event created across a daylight saving change can end up off by one hour.

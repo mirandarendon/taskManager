@@ -70,7 +70,7 @@ function toGeminiContents(messages) {
  */
 export async function askLLM(systemPrompt, messages) {
   const ai = getClient();
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
   const request = {
     model,
