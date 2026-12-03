@@ -2,6 +2,9 @@
 // Loads environment variables from .env, creates the Express app,
 // defines the API routes, and starts listening for HTTP requests.
 import 'dotenv/config';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import express from 'express';
 import { handleRequest, resolvePending } from './agent.js';
 import { load } from './db.js';
@@ -22,6 +25,17 @@ const STATUS_FOR_CODE = {
   INVALID_PLAN: 422,   // the model's answer failed validation twice
 };
 
+// The browser sends its own clock so "today"/"tomorrow" match what the user sees.
+// We only trust it if it's a real date within a day of the server's clock;
+// otherwise (missing, garbage, or a badly wrong clock) we fall back to server time.
+const MAX_CLOCK_SKEW_MS = 24 * 60 * 60 * 1000;
+function parseClientNow(value) {
+  if (typeof value !== 'string') return undefined;
+  const ms = Date.parse(value);
+  if (Number.isNaN(ms) || Math.abs(ms - Date.now()) > MAX_CLOCK_SKEW_MS) return undefined;
+  return new Date(ms);
+}
+
 // Health check: proves the server is running. Render can use it too.
 app.get('/api/health', (req, res) => {
   res.json({ ok: true });
@@ -40,9 +54,9 @@ app.get('/api/log', async (req, res) => {
 });
 
 // Main endpoint: the user's chat message goes through the agent pipeline.
-// Body: { message: string, timezone?: string }
+// Body: { message: string, timezone?: string, now?: ISO string }
 app.post('/api/chat', async (req, res) => {
-  const { message, timezone } = req.body ?? {};
+  const { message, timezone, now } = req.body ?? {};
 
   if (typeof message !== 'string' || message.trim() === '') {
     return res.status(400).json({ status: 'error', code: 'BAD_REQUEST', reply: 'Please type a message.' });
@@ -55,7 +69,7 @@ app.post('/api/chat', async (req, res) => {
   }
   const tz = typeof timezone === 'string' && timezone.length <= 64 ? timezone : 'UTC';
 
-  const result = await handleRequest(message.trim(), { timezone: tz });
+  const result = await handleRequest(message.trim(), { timezone: tz, now: parseClientNow(now) });
 
   if (result.status === 'error') {
     const httpStatus = STATUS_FOR_CODE[result.code] ?? 502; // 502 = upstream (Gemini) problem
@@ -81,6 +95,21 @@ app.post('/api/confirm', async (req, res) => {
 app.use('/api', (req, res) => {
   res.status(404).json({ ok: false, message: `No route for ${req.method} ${req.originalUrl}` });
 });
+
+// Production: serve the built React app (client/dist) from this same server,
+// so the whole app lives at one URL. Skipped if the client hasn't been built.
+// The path is based on this file's location, so it works no matter which folder
+// the server is started from.
+const clientDist = fileURLToPath(new URL('../client/dist', import.meta.url));
+if (existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  // Fallback: any other GET returns index.html, so React can handle the page.
+  // (Express 5 no longer accepts app.get('*'), so this uses app.use instead.)
+  app.use((req, res, next) => {
+    if (req.method !== 'GET') return next();
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
 
 // Last-resort error handler: anything that throws (e.g. malformed JSON body, corrupted db.json)
 // becomes a JSON error instead of crashing the server or leaking a stack trace.
