@@ -174,6 +174,29 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .event-title { font-weight: 500; overflow-wrap: anywhere; }
 .event-location { grid-column: 2; font-size: 0.85rem; color: var(--muted); }
 
+/* ---------- Audit log (low-key footer link) ---------- */
+/* Deliberately understated: small grey text at the bottom of the page that expands on click. */
+.app-footer { margin-top: 32px; font-size: 0.8rem; color: var(--muted); }
+.audit summary { cursor: pointer; display: inline-block; list-style: none; opacity: 0.7; }
+.audit summary:hover, .audit[open] summary { opacity: 1; text-decoration: underline; }
+.audit summary::-webkit-details-marker { display: none; }
+.audit-empty { margin-top: 8px; }
+.log-list {
+  list-style: none; margin: 8px 0 0; padding: 0; max-height: 240px; overflow-y: auto;
+  border-top: 1px solid var(--border);
+}
+.log-entry {
+  display: grid; grid-template-columns: auto 12em 1fr; gap: 10px;
+  padding: 4px 2px; border-bottom: 1px solid var(--border);
+}
+.log-entry time { font-variant-numeric: tabular-nums; }
+.log-type { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.log-summary { overflow-wrap: anywhere; color: var(--text); opacity: 0.75; }
+.log-problem .log-type { color: var(--danger); }
+@media (max-width: 600px) {
+  .log-entry { grid-template-columns: 1fr; gap: 0; }
+}
+
 /* Respect users who ask their OS for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

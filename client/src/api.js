@@ -25,6 +25,8 @@ async function request(path, options = {}) {
 
 export const getState = () => request('/api/state');
 
+export const getLog = (limit = 100) => request(`/api/log?limit=${limit}`);
+
 // Sends the user's local time and timezone, so "tomorrow at 3pm" means
 // tomorrow at 3pm where the USER is, not where the server is.
 export const sendChat = (message) =>
